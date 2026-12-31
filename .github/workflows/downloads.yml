@@ -1,0 +1,41 @@
+name: Downloads
+
+# How many times Tenshi was downloaded: the installer of every release, written to downloads.json once a day for the
+# badge on the front page and Settings > Updates. GitHub's own total also counts the files Tenshi updates itself with.
+# It uses this repo's own temporary token, and commits only when the count changes. GitHub turns a schedule off after
+# 60 days without activity in the repo: the Actions page turns it on again.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: downloads
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Count and save
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          count=$(gh api --paginate "repos/$REPO/releases" --jq '.[].assets[] | select(.name == "TenshiMeter-Setup.exe") | .download_count' |
+            awk '{ total += $1 } END { print total + 0 }')
+          # 950, 1.2k, 12k: never rounded up.
+          message=$(awk -v n="$count" 'BEGIN { if (n < 1000) print n; else if (n < 10000) printf "%.1fk\n", int(n / 100) / 10; else printf "%dk\n", n / 1000 }')
+          printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"5FC87A"}\n' "$message" > downloads.json
+
+          sha=$(gh api "repos/$REPO/contents" --jq '.[] | select(.name == "downloads.json") | .sha')
+          [ "$sha" != "$(git hash-object --no-filters downloads.json)" ] || { echo "Still $message."; exit 0; }
+          gh api --method PUT "repos/$REPO/contents/downloads.json" -f message="Downloads: $message" -f branch=main \
+            -f content="$(base64 -w0 downloads.json)" ${sha:+-f sha="$sha"} --silent
+          echo "Downloads: $count ($message)"
