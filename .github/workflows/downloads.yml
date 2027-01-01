@@ -6,7 +6,7 @@ name: Downloads
 # 60 days without activity in the repo: the Actions page turns it on again.
 on:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '0 8 * * *'
   workflow_dispatch:
 
 permissions: {}
