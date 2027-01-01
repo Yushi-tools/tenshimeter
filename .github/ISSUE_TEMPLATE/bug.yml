@@ -1,0 +1,35 @@
+name: Something doesn't work
+description: Tenshi shows wrong numbers, crashes or doesn't start.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Everything you write here is public. Leave out character names, or hide them in pictures.
+  - type: input
+    id: version
+    attributes:
+      label: Tenshi version
+      description: At the bottom of the Settings sidebar. If Tenshi doesn't start, write that instead.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong, and what did you expect?
+      description: Say what you were doing. If it was in a fight, add the boss or dungeon.
+    validations:
+      required: true
+  - type: textarea
+    id: again
+    attributes:
+      label: Does it keep happening? (optional)
+      description: If so, how can I make it happen too?
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: |
+        Right-click Tenshi's tray icon, choose Open logs folder and open app.log. It can contain character names, so
+        remove them before you paste it. If Tenshi doesn't start, the folder is %LocalAppData%\Tenshi\logs.
+      render: text

@@ -1,0 +1,10 @@
+name: An idea
+description: Something Tenshi could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see, and how would it help you?
+    validations:
+      required: true
