@@ -6,7 +6,8 @@ name: Downloads
 # 60 days without activity in the repo: the Actions page turns it on again.
 on:
   schedule:
-    - cron: '0 8 * * *'
+    # 08:23 UTC: GitHub may drop runs set for the start of an hour.
+    - cron: '23 8 * * *'
   workflow_dispatch:
 
 permissions: {}
